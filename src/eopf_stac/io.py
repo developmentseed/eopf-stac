@@ -50,7 +50,7 @@ def read_metadata(eopf_href: str) -> dict:
     return validate_metadata(zmetadata)
 
 
-def create_item(metadata: dict, eopf_href: str, source_uri: str | None) -> pystac.Item:
+def create_item(metadata: dict, eopf_href: str, source_uri: str | None, asset_href_base: str | None = None) -> pystac.Item:
     # Determine product type
     product_type = metadata[".zattrs"]["stac_discovery"].get("properties", {}).get("product:type")
     # workaround eopf-cpm 2.4.x
@@ -59,6 +59,17 @@ def create_item(metadata: dict, eopf_href: str, source_uri: str | None) -> pysta
     if product_type is None:
         raise ValueError("No product type in stac_discovery metadata")
     logger.info(f"Product type is {product_type}")
+
+    # Construct asset href prefix
+    if asset_href_base is not None:
+        # Extract product name from eopf_href
+        product_name = eopf_href.rstrip("/")
+        if "/" in product_name:
+            product_name = product_name.split("/")[-1]
+        asset_href_prefix = os.path.join(asset_href_base, product_name)
+        logger.info(f"Using custom asset href base: {asset_href_base} -> {asset_href_prefix}")
+    else:
+        asset_href_prefix = eopf_href
 
     # Extract CPM version from eopf_href
     cpm_version = get_cpm_version(eopf_href)
@@ -90,7 +101,7 @@ def create_item(metadata: dict, eopf_href: str, source_uri: str | None) -> pysta
         item = create_item_s1(
             metadata=metadata,
             product_type=product_type,
-            asset_href_prefix=eopf_href,
+            asset_href_prefix=asset_href_prefix,
             cpm_version=cpm_version,
             cdse_scene_id=cdse_scene_id,
             cdse_scene_href=cdse_scene_href,
@@ -100,7 +111,7 @@ def create_item(metadata: dict, eopf_href: str, source_uri: str | None) -> pysta
         item = create_item_s2(
             metadata=metadata,
             product_type=product_type,
-            asset_href_prefix=eopf_href,
+            asset_href_prefix=asset_href_prefix,
             cpm_version=cpm_version,
             cdse_scene_id=cdse_scene_id,
             cdse_scene_href=cdse_scene_href,
@@ -110,7 +121,7 @@ def create_item(metadata: dict, eopf_href: str, source_uri: str | None) -> pysta
         item = create_item_s3(
             metadata=metadata,
             product_type=product_type,
-            asset_href_prefix=eopf_href,
+            asset_href_prefix=asset_href_prefix,
             cpm_version=cpm_version,
             cdse_scene_id=cdse_scene_id,
             cdse_scene_href=cdse_scene_href,

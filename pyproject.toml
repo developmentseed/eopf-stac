@@ -26,7 +26,8 @@ dependencies = [
     "geojson",
     "xarray",
     "netCDF4 == 1.7.2",
-    "footprint-facility"
+    "footprint-facility",
+    "pytest>=9.0.2",
 ]
 [project.scripts]
 eopf-stac = "eopf_stac.main:main"

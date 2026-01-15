@@ -61,6 +61,11 @@ def main():
         action="store",
     )
     parser.add_argument(
+        "--asset-href-base",
+        help="Override the base path for asset hrefs (e.g., s3://bucket/path). The product name will be appended to this base.",
+        type=str,
+    )
+    parser.add_argument(
         "--dry-run", help="Create STAC item without trying to insert it into the catalog", action="store_true"
     )
     parser.add_argument("--output-file", help="Save the STAC item as JSON to the specified file path", type=str)
@@ -79,7 +84,9 @@ def main():
         metadata = read_metadata(args.URL)
 
         logger.info(f"Creating STAC item for {args.URL} ...")
-        item = create_item(metadata=metadata, eopf_href=args.URL, source_uri=args.source_uri)
+        item = create_item(
+            metadata=metadata, eopf_href=args.URL, source_uri=args.source_uri, asset_href_base=args.asset_href_base
+        )
         logger.debug(json.dumps(item.to_dict(), indent=4))
 
         if not args.dry_run:

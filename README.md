@@ -27,7 +27,7 @@ The EOPF product must be referenced by an URL which must be provided as a comman
 
 ```bash
 $ eopf-stac --help
-usage: eopf-stac.py [-h] [--source-uri SOURCE_URI] [--dry-run] [--output-file OUTPUT_FILE] [--debug] URL
+usage: eopf-stac.py [-h] [--source-uri SOURCE_URI] [--asset-href-base ASSET_HREF_BASE] [--dry-run] [--output-file OUTPUT_FILE] [--debug] URL
 
 positional arguments:
   URL         Local file path or URL to the EOPF product
@@ -36,6 +36,8 @@ options:
   -h, --help            show this help message and exit
   --source-uri SOURCE_URI
                         Reference to the original product which was input for the EOPF conversion
+  --asset-href-base ASSET_HREF_BASE
+                        Override the base path for asset hrefs (e.g., s3://bucket/path). The product name will be appended to this base.
   --dry-run             Create STAC item without trying to insert it into the catalog
   --output-file OUTPUT_FILE
                         Save the STAC item as JSON to the specified file path
@@ -56,6 +58,9 @@ eopf-stac --dry-run --debug s3://path/to/eopf.zarr
 
 # With source URI
 eopf-stac --source-uri s3://original/product.nc s3://path/to/eopf.zarr
+
+# Override asset href base (useful when planning to upload products to a different location)
+eopf-stac --asset-href-base s3://my-bucket/products --output-file item.json /local/path/to/eopf.zarr
 ```
 
 ## Settings 
